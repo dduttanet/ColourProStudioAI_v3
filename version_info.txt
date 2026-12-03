@@ -1,0 +1,14 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(3,0,0,0), prodvers=(3,0,0,0), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0,0)),
+  kids=[
+    StringFileInfo([StringTable('040904B0', [
+      StringStruct('CompanyName','Ardhingini Photography & co'),
+      StringStruct('FileDescription','Colour Pro Studio AI'),
+      StringStruct('FileVersion','3.0.0.0'),
+      StringStruct('InternalName','ColourProStudioAI'),
+      StringStruct('LegalCopyright','Copyright (c) Ardhingini Photography & co'),
+      StringStruct('OriginalFilename','ColourProStudioAI.exe'),
+      StringStruct('ProductName','Colour Pro Studio AI'),
+      StringStruct('ProductVersion','3.0.0.0')])]),
+    VarFileInfo([VarStruct('Translation',[1033,1200])])
+  ])
