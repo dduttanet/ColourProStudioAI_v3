@@ -1,0 +1,55 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install pillow numpy "opencv-python-headless<5" rawpy tkinterdnd2 pyinstaller
+
+      - name: Build EXE
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name ColourProStudioAI --icon icon.ico --version-file version_info.txt --add-data "icon.ico;." --add-data "haarcascade_frontalface_alt2.xml;." --collect-all tkinterdnd2 --collect-all rawpy colour_pro_studio_ai.py
+
+      - name: Smoke test
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath "dist\ColourProStudioAI.exe" -ArgumentList "--selftest" -Wait -PassThru
+          if (Test-Path selftest_report.txt) { Get-Content selftest_report.txt }
+          exit $p.ExitCode
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Build Setup installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+
+      - name: Upload Setup installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ColourProStudioAI_Setup
+          path: installer_output/ColourProStudioAI_Setup.exe
+
+      - name: Upload portable EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ColourProStudioAI_Portable
+          path: dist/ColourProStudioAI.exe
+
+      - name: Upload self-test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SelfTest_Report
+          path: selftest_report.txt
+          if-no-files-found: ignore
